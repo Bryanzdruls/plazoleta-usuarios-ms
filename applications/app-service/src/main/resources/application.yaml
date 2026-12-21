@@ -26,3 +26,11 @@ management:
         enabled: true
 cors:
   allowed-origins: "http://localhost:4200,http://localhost:8080"
+adapters:
+  r2dbc:
+    host: localhost
+    port: 5432
+    database: usuarios
+    schema: public
+    username: ${USUARIOS_DB_USER}
+    password: ${USUARIOS_DB_PASSWORD}
