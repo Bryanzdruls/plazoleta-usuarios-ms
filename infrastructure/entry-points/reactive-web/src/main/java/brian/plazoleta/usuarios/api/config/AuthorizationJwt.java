@@ -4,14 +4,14 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.annotation.method.configuration.EnableReactiveMethodSecurity;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
@@ -23,11 +23,13 @@ import reactor.core.publisher.Mono;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
-import java.io.IOException;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 import lombok.extern.log4j.Log4j2;
+
+import javax.crypto.spec.SecretKeySpec;
 
 @Log4j2
 @Configuration
@@ -35,48 +37,47 @@ import lombok.extern.log4j.Log4j2;
 @EnableReactiveMethodSecurity
 public class AuthorizationJwt implements WebFluxConfigurer {
 
-    private final String issuerUri;
-    private final String clientId;
+    private final String issuer;
     private final String jsonExpRoles;
-
+    private final String jwtSecret;
     private final ObjectMapper mapper;
     private static final String ROLE = "ROLE_";
-    private static final String AZP = "azp";
 
-    public AuthorizationJwt(@Value("${spring.security.oauth2.resourceserver.jwt.issuer-uri}") String issuerUri,
-                         @Value("${spring.security.oauth2.resourceserver.jwt.client-id}") String clientId,
+    public AuthorizationJwt(@Value("${jwt.issuer}") String issuer,
                          @Value("${jwt.json-exp-roles}") String jsonExpRoles,
-                         ObjectMapper mapper) {
-        this.issuerUri = issuerUri;
-        this.clientId = clientId;
+                         @Value("${jwt.secret}") String jwtSecret,
+                            ObjectMapper mapper) {
+        this.issuer = issuer;
         this.jsonExpRoles = jsonExpRoles;
+        this.jwtSecret = jwtSecret;
         this.mapper = mapper;
     }
 
     @Bean
     public SecurityWebFilterChain filterChain(ServerHttpSecurity http) {
         http
-            .authorizeExchange(authorize -> authorize.anyExchange().authenticated())
+            .authorizeExchange(authorize -> authorize.pathMatchers(HttpMethod.POST,"/api/login","/api/register")
+                    .permitAll().pathMatchers(HttpMethod.GET,"/actuator/health/**","/v3/**", "/webjars/**").permitAll().anyExchange().authenticated())
             .oauth2ResourceServer(oauth2 ->
                     oauth2.jwt(jwtSpec ->
                             jwtSpec
                             .jwtDecoder(jwtDecoder())
                             .jwtAuthenticationConverter(grantedAuthoritiesExtractor())
                     )
-            );
+            )
+            .csrf(ServerHttpSecurity.CsrfSpec::disable);
         return http.build();
     }
 
     public ReactiveJwtDecoder jwtDecoder() {
-        var defaultValidator = JwtValidators.createDefaultWithIssuer(issuerUri);
-        var audienceValidator = new JwtClaimValidator<String>(AZP,
-                azp -> azp != null && !azp.isEmpty() && azp.equals(clientId));
-        var tokenValidator = new DelegatingOAuth2TokenValidator<>(defaultValidator, audienceValidator);
+        byte[] jwtSecret = Base64.getDecoder().decode(this.jwtSecret);
+        SecretKeySpec keySpec =new SecretKeySpec(jwtSecret, "HmacSHA256");
+        var defaultValidator = JwtValidators.createDefaultWithIssuer(issuer);
         var jwtDecoder = NimbusReactiveJwtDecoder
-                .withIssuerLocation(issuerUri)
+                .withSecretKey(keySpec)
+                .macAlgorithm(MacAlgorithm.HS256)
                 .build();
-
-        jwtDecoder.setJwtValidator(tokenValidator);
+        jwtDecoder.setJwtValidator(defaultValidator);
         return jwtDecoder;
     }
 
