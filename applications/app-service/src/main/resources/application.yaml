@@ -7,6 +7,10 @@ spring:
     add-properties: false
   profiles:
     include: null
+  flyway:
+    url: jdbc:postgresql://localhost:5432/usuarios
+    user: ${USUARIOS_DB_USER}
+    password: ${USUARIOS_DB_PASSWORD}
 springdoc:
   swagger-ui.path: "/v3/swagger-ui.html"
   api-docs.path: "/v3/api-docs"
