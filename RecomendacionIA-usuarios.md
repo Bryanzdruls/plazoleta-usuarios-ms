@@ -1,0 +1,4 @@
+1. Decodificador con clave secreta. Cambia jwtDecoder() para que valide la firma HS256 con un secreto en lugar de un issuer-uri remoto. Investiga NimbusReactiveJwtDecoder.withSecretKey y MacAlgorithm.HS256. El secreto se lee de una propiedad que tome su valor de una variable de entorno; nunca escrito en el código ni en el yaml.
+2. Validadores. Conserva el validador por defecto con emisor (revisa expiración y el claim iss) y quita el de azp. Elige un valor fijo de emisor, por ejemplo el nombre del servicio.
+3. Rutas públicas. Antes de anyExchange().authenticated(), permite sin token: el login, el registro de cliente, las rutas de springdoc (/v3/** y /webjars/**) y el health de actuator. Investiga pathMatchers(...).permitAll().
+4. CSRF desactivado. Es lo correcto en una API sin sesiones ni cookies, que se autentica por token. Investiga ServerHttpSecurity.csrf.
