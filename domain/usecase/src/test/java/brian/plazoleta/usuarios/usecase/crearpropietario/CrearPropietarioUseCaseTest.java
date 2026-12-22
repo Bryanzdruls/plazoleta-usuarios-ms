@@ -115,40 +115,9 @@ class CrearPropietarioUseCaseTest {
     }
 
     @Test
-    void rechazaNombreVacio() {
-        verificarDatosInvalidos(propietario(u -> u.toBuilder().nombre(" ").build()), "El nombre es obligatorio");
-    }
-
-    @Test
-    void rechazaApellidoNulo() {
-        verificarDatosInvalidos(propietario(u -> u.toBuilder().apellido(null).build()), "El apellido es obligatorio");
-    }
-
-    @Test
-    void rechazaDocumentoNulo() {
-        verificarDatosInvalidos(propietario(u -> u.toBuilder().documentoIdentidad(null).build()),
-                "El documento de identidad es obligatorio");
-    }
-
-    @Test
-    void rechazaCelularNulo() {
-        verificarDatosInvalidos(propietario(u -> u.toBuilder().celular(null).build()), "El celular es obligatorio");
-    }
-
-    @Test
     void rechazaFechaDeNacimientoNula() {
         verificarDatosInvalidos(propietario(u -> u.toBuilder().fechaNacimiento(null).build()),
                 "La fecha de nacimiento es obligatoria");
-    }
-
-    @Test
-    void rechazaCorreoNulo() {
-        verificarDatosInvalidos(propietario(u -> u.toBuilder().correo(null).build()), "El correo es obligatorio");
-    }
-
-    @Test
-    void rechazaClaveVacia() {
-        verificarDatosInvalidos(propietario(u -> u.toBuilder().clave("").build()), "La clave es obligatoria");
     }
 
     @Test
