@@ -1,14 +1,16 @@
 package brian.plazoleta.usuarios.api.config;
 
-import brian.plazoleta.usuarios.api.ApiRest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webflux.test.autoconfigure.WebFluxTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ContextConfiguration;
 import org.springframework.test.web.reactive.server.WebTestClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RestController;
+import reactor.core.publisher.Mono;
 
-@ContextConfiguration(classes = {ApiRest.class})
+@ContextConfiguration(classes = {ConfigTest.ControladorDePrueba.class})
 @WebFluxTest
 @Import({CorsConfig.class, SecurityHeadersConfig.class})
 class ConfigTest {
@@ -19,7 +21,7 @@ class ConfigTest {
     @Test
     void corsConfigurationShouldAllowOrigins() {
         webTestClient.get()
-                .uri("/api/usecase/path")
+                .uri("/prueba")
                 .exchange()
                 .expectStatus().isOk()
                 .expectHeader().valueEquals("Content-Security-Policy",
@@ -32,4 +34,12 @@ class ConfigTest {
                 .expectHeader().valueEquals("Referrer-Policy", "strict-origin-when-cross-origin");
     }
 
+    @RestController
+    static class ControladorDePrueba {
+
+        @GetMapping("/prueba")
+        Mono<String> prueba() {
+            return Mono.just("");
+        }
+    }
 }
