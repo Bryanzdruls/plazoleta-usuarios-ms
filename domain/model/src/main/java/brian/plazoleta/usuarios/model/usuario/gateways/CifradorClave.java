@@ -1,6 +1,8 @@
 package brian.plazoleta.usuarios.model.usuario.gateways;
 
+import reactor.core.publisher.Mono;
+
 public interface CifradorClave {
 
-    String cifrar(String claveEnClaro);
+    Mono<String> cifrar(String claveEnClaro);
 }
