@@ -32,27 +32,11 @@ public class CrearPropietarioUseCase {
         if (usuario == null) {
             throw new DatosInvalidosException("Los datos del propietario son obligatorios");
         }
-        exigirTexto(usuario.getNombre(), "El nombre es obligatorio");
-        exigirTexto(usuario.getApellido(), "El apellido es obligatorio");
-        exigirValor(usuario.getDocumentoIdentidad(), "El documento de identidad es obligatorio");
-        exigirValor(usuario.getCelular(), "El celular es obligatorio");
-        exigirValor(usuario.getFechaNacimiento(), "La fecha de nacimiento es obligatoria");
-        exigirValor(usuario.getCorreo(), "El correo es obligatorio");
-        exigirTexto(usuario.getClave(), "La clave es obligatoria");
+        if (usuario.getFechaNacimiento() == null) {
+            throw new DatosInvalidosException("La fecha de nacimiento es obligatoria");
+        }
         validarMayoriaDeEdad(usuario.getFechaNacimiento());
         return usuario;
-    }
-
-    private void exigirTexto(String valor, String mensaje) {
-        if (valor == null || valor.isBlank()) {
-            throw new DatosInvalidosException(mensaje);
-        }
-    }
-
-    private void exigirValor(Object valor, String mensaje) {
-        if (valor == null) {
-            throw new DatosInvalidosException(mensaje);
-        }
     }
 
     private void validarMayoriaDeEdad(LocalDate fechaNacimiento) {
