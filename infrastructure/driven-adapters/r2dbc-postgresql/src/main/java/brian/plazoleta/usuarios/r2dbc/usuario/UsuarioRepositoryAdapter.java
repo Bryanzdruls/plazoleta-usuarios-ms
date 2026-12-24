@@ -3,6 +3,7 @@ package brian.plazoleta.usuarios.r2dbc.usuario;
 import brian.plazoleta.usuarios.model.exception.UsuarioYaExisteException;
 import brian.plazoleta.usuarios.model.usuario.Correo;
 import brian.plazoleta.usuarios.model.usuario.DocumentoIdentidad;
+import brian.plazoleta.usuarios.model.usuario.Rol;
 import brian.plazoleta.usuarios.model.usuario.Usuario;
 import brian.plazoleta.usuarios.model.usuario.gateways.UsuarioRepository;
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,13 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
                 .flatMap(repository::save)
                 .map(entidad -> UsuarioEntityMapper.aDominio(entidad, usuario.getRol()))
                 .onErrorMap(DuplicateKeyException.class, this::aUsuarioYaExiste);
+    }
+
+    @Override
+    public Mono<Usuario> buscarPorId(Long id) {
+        return repository.findById(id)
+                .flatMap(entidad -> repository.buscarNombreRolPorId(entidad.getIdRol())
+                        .map(nombreRol -> UsuarioEntityMapper.aDominio(entidad, Rol.valueOf(nombreRol))));
     }
 
     @Override

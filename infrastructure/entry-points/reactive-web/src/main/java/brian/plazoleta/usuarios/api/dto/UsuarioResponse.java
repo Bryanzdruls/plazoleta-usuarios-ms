@@ -4,7 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.LocalDate;
 
-@Schema(description = "Usuario creado; nunca incluye la clave")
+@Schema(description = "Datos de un usuario; nunca incluye la clave")
 public record UsuarioResponse(
         @Schema(example = "2")
         Long id,
