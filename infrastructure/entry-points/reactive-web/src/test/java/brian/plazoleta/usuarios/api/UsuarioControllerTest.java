@@ -4,8 +4,13 @@ import brian.plazoleta.usuarios.api.config.AuthorizationJwt;
 import brian.plazoleta.usuarios.api.error.ManejadorGlobalErrores;
 import brian.plazoleta.usuarios.model.exception.DatosInvalidosException;
 import brian.plazoleta.usuarios.model.exception.UsuarioYaExisteException;
+import brian.plazoleta.usuarios.model.exception.UsuarioNoEncontradoException;
+import brian.plazoleta.usuarios.model.usuario.Celular;
+import brian.plazoleta.usuarios.model.usuario.Correo;
+import brian.plazoleta.usuarios.model.usuario.DocumentoIdentidad;
 import brian.plazoleta.usuarios.model.usuario.Rol;
 import brian.plazoleta.usuarios.model.usuario.Usuario;
+import brian.plazoleta.usuarios.usecase.consultarusuario.ConsultarUsuarioUseCase;
 import brian.plazoleta.usuarios.usecase.crearpropietario.CrearPropietarioUseCase;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
@@ -25,6 +30,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import reactor.core.publisher.Mono;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Base64;
 import java.util.Date;
 import java.util.List;
@@ -66,6 +72,9 @@ class UsuarioControllerTest {
 
     @MockitoBean
     private CrearPropietarioUseCase crearPropietarioUseCase;
+
+    @MockitoBean
+    private ConsultarUsuarioUseCase consultarUsuarioUseCase;
 
     @Test
     void creaElPropietarioCuandoLoPideUnAdministrador() throws JOSEException {
@@ -194,6 +203,76 @@ class UsuarioControllerTest {
                 .expectBody()
                 .jsonPath("$.codigo").isEqualTo("USUARIO_YA_EXISTE")
                 .jsonPath("$.mensaje").isEqualTo("Ya existe un usuario con ese correo");
+    }
+
+    @Test
+    void devuelveElUsuarioConsultadoPorUnAdministrador() throws JOSEException {
+        when(consultarUsuarioUseCase.consultar(7L)).thenReturn(Mono.just(Usuario.builder()
+                .id(7L)
+                .nombre("Ana")
+                .apellido("Gómez")
+                .documentoIdentidad(new DocumentoIdentidad("1020304050"))
+                .celular(new Celular("+573005698325"))
+                .fechaNacimiento(LocalDate.of(1990, 5, 20))
+                .correo(new Correo("ana.gomez@correo.com"))
+                .clave("claveCifrada")
+                .rol(Rol.PROPIETARIO)
+                .build()));
+
+        webTestClient.get().uri("/api/usuarios/7")
+                .header("Authorization", "Bearer " + token("ADMINISTRADOR"))
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.id").isEqualTo(7)
+                .jsonPath("$.nombre").isEqualTo("Ana")
+                .jsonPath("$.rol").isEqualTo("PROPIETARIO")
+                .jsonPath("$.clave").doesNotExist();
+    }
+
+    @Test
+    void respondeNoEncontradoSiElUsuarioNoExiste() throws JOSEException {
+        when(consultarUsuarioUseCase.consultar(99L))
+                .thenReturn(Mono.error(new UsuarioNoEncontradoException("No existe un usuario con el id 99")));
+
+        webTestClient.get().uri("/api/usuarios/99")
+                .header("Authorization", "Bearer " + token("ADMINISTRADOR"))
+                .exchange()
+                .expectStatus().isNotFound()
+                .expectBody()
+                .jsonPath("$.codigo").isEqualTo("USUARIO_NO_ENCONTRADO")
+                .jsonPath("$.mensaje").isEqualTo("No existe un usuario con el id 99");
+    }
+
+    @Test
+    void respondeSolicitudIncorrectaSiElIdNoEsNumerico() throws JOSEException {
+        webTestClient.get().uri("/api/usuarios/abc")
+                .header("Authorization", "Bearer " + token("ADMINISTRADOR"))
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody()
+                .jsonPath("$.codigo").isEqualTo("SOLICITUD_INVALIDA");
+
+        verifyNoInteractions(consultarUsuarioUseCase);
+    }
+
+    @Test
+    void laConsultaRespondeNoAutorizadoSinToken() {
+        webTestClient.get().uri("/api/usuarios/7")
+                .exchange()
+                .expectStatus().isUnauthorized();
+
+        verifyNoInteractions(consultarUsuarioUseCase);
+    }
+
+    @Test
+    void laConsultaRespondeProhibidoSiElRolNoEsAdministrador() throws JOSEException {
+        webTestClient.get().uri("/api/usuarios/7")
+                .header("Authorization", "Bearer " + token("PROPIETARIO"))
+                .exchange()
+                .expectStatus().isForbidden();
+
+        verifyNoInteractions(consultarUsuarioUseCase);
     }
 
     private String token(String rol) throws JOSEException {

@@ -15,4 +15,7 @@ public interface UsuarioReactiveRepository extends ReactiveCrudRepository<Usuari
 
     @Query("SELECT id FROM roles WHERE nombre = :nombre")
     Mono<Long> buscarIdRolPorNombre(@Param("nombre") String nombre);
+
+    @Query("SELECT nombre FROM roles WHERE id = :id")
+    Mono<String> buscarNombreRolPorId(@Param("id") Long id);
 }

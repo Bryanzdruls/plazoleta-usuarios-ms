@@ -2,6 +2,7 @@ package brian.plazoleta.usuarios.api.error;
 
 import brian.plazoleta.usuarios.api.dto.ErrorResponse;
 import brian.plazoleta.usuarios.model.exception.DatosInvalidosException;
+import brian.plazoleta.usuarios.model.exception.UsuarioNoEncontradoException;
 import brian.plazoleta.usuarios.model.exception.UsuarioYaExisteException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -24,10 +25,16 @@ public class ManejadorGlobalErrores {
         return new ErrorResponse("USUARIO_YA_EXISTE", error.getMessage());
     }
 
+    @ExceptionHandler(UsuarioNoEncontradoException.class)
+    @ResponseStatus(HttpStatus.NOT_FOUND)
+    public ErrorResponse usuarioNoEncontrado(UsuarioNoEncontradoException error) {
+        return new ErrorResponse("USUARIO_NO_ENCONTRADO", error.getMessage());
+    }
+
     @ExceptionHandler(ServerWebInputException.class)
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse solicitudIlegible(ServerWebInputException error) {
         return new ErrorResponse("SOLICITUD_INVALIDA",
-                "El cuerpo de la solicitud no se pudo leer; revisa el formato JSON y el de las fechas (AAAA-MM-DD)");
+                "La solicitud no se pudo leer; revisa el formato JSON, el de las fechas (AAAA-MM-DD) y los valores de la ruta");
     }
 }

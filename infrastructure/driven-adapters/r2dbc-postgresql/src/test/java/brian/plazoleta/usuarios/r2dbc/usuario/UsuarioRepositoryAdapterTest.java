@@ -116,6 +116,42 @@ class UsuarioRepositoryAdapterTest {
                 .verifyComplete();
     }
 
+    @Test
+    void buscaPorIdYTraduceElRol() {
+        UsuarioEntity entidad = UsuarioEntity.builder()
+                .id(7L)
+                .nombre("Ana")
+                .apellido("Gómez")
+                .documentoIdentidad("1020304050")
+                .celular("+573005698325")
+                .fechaNacimiento(FECHA_NACIMIENTO)
+                .correo("ana.gomez@correo.com")
+                .clave("claveCifrada")
+                .idRol(ID_ROL_PROPIETARIO)
+                .build();
+        when(repository.findById(7L)).thenReturn(Mono.just(entidad));
+        when(repository.buscarNombreRolPorId(ID_ROL_PROPIETARIO)).thenReturn(Mono.just("PROPIETARIO"));
+
+        StepVerifier.create(adapter.buscarPorId(7L))
+                .assertNext(encontrado -> {
+                    assertEquals(7L, encontrado.getId());
+                    assertEquals("Ana", encontrado.getNombre());
+                    assertEquals(Rol.PROPIETARIO, encontrado.getRol());
+                    assertEquals(new Correo("ana.gomez@correo.com"), encontrado.getCorreo());
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void noDevuelveNadaSiElIdNoExiste() {
+        when(repository.findById(99L)).thenReturn(Mono.empty());
+
+        StepVerifier.create(adapter.buscarPorId(99L))
+                .verifyComplete();
+
+        verify(repository, never()).buscarNombreRolPorId(any());
+    }
+
     private void verificarDuplicado(String restriccion, String mensajeEsperado) {
         when(repository.buscarIdRolPorNombre("PROPIETARIO")).thenReturn(Mono.just(ID_ROL_PROPIETARIO));
         when(repository.save(any(UsuarioEntity.class))).thenReturn(Mono.error(new DuplicateKeyException(
