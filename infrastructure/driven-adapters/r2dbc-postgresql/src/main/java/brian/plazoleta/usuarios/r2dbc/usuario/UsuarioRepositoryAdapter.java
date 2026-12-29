@@ -35,8 +35,18 @@ public class UsuarioRepositoryAdapter implements UsuarioRepository {
     @Override
     public Mono<Usuario> buscarPorId(Long id) {
         return repository.findById(id)
-                .flatMap(entidad -> repository.buscarNombreRolPorId(entidad.getIdRol())
-                        .map(nombreRol -> UsuarioEntityMapper.aDominio(entidad, Rol.valueOf(nombreRol))));
+                .flatMap(this::aDominioConRol);
+    }
+
+    @Override
+    public Mono<Usuario> buscarPorCorreo(Correo correo) {
+        return repository.buscarPorCorreo(correo.valor())
+                .flatMap(this::aDominioConRol);
+    }
+
+    private Mono<Usuario> aDominioConRol(UsuarioEntity entidad) {
+        return repository.buscarNombreRolPorId(entidad.getIdRol())
+                .map(nombreRol -> UsuarioEntityMapper.aDominio(entidad, Rol.valueOf(nombreRol)));
     }
 
     @Override

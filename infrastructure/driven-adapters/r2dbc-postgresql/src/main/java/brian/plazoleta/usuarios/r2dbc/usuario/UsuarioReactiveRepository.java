@@ -13,6 +13,9 @@ public interface UsuarioReactiveRepository extends ReactiveCrudRepository<Usuari
     @Query("SELECT EXISTS (SELECT 1 FROM usuarios WHERE lower(correo) = :correo)")
     Mono<Boolean> existeCorreo(@Param("correo") String correo);
 
+    @Query("SELECT * FROM usuarios WHERE lower(correo) = :correo")
+    Mono<UsuarioEntity> buscarPorCorreo(@Param("correo") String correo);
+
     @Query("SELECT id FROM roles WHERE nombre = :nombre")
     Mono<Long> buscarIdRolPorNombre(@Param("nombre") String nombre);
 
