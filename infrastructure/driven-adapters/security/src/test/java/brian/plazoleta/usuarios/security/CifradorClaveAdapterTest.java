@@ -28,6 +28,24 @@ class CifradorClaveAdapterTest {
     }
 
     @Test
+    void reconoceLaClaveQueCorrespondeAlHash() {
+        String hash = verificador.encode(CLAVE);
+
+        StepVerifier.create(adapter.coincide(CLAVE, hash))
+                .expectNext(true)
+                .verifyComplete();
+    }
+
+    @Test
+    void rechazaUnaClaveQueNoCorrespondeAlHash() {
+        String hash = verificador.encode(CLAVE);
+
+        StepVerifier.create(adapter.coincide("OtraClave456*", hash))
+                .expectNext(false)
+                .verifyComplete();
+    }
+
+    @Test
     void generaUnHashDistintoCadaVez() {
         String primero = adapter.cifrar(CLAVE).block();
         String segundo = adapter.cifrar(CLAVE).block();

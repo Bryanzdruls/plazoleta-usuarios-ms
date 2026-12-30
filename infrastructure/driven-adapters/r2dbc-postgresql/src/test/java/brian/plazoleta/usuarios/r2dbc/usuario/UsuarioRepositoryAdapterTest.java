@@ -143,6 +143,41 @@ class UsuarioRepositoryAdapterTest {
     }
 
     @Test
+    void buscaPorCorreoEnMinusculasYTraduceElRol() {
+        UsuarioEntity entidad = UsuarioEntity.builder()
+                .id(7L)
+                .nombre("Ana")
+                .apellido("Gómez")
+                .documentoIdentidad("1020304050")
+                .celular("+573005698325")
+                .fechaNacimiento(FECHA_NACIMIENTO)
+                .correo("ana.gomez@correo.com")
+                .clave("claveCifrada")
+                .idRol(ID_ROL_PROPIETARIO)
+                .build();
+        when(repository.buscarPorCorreo("ana.gomez@correo.com")).thenReturn(Mono.just(entidad));
+        when(repository.buscarNombreRolPorId(ID_ROL_PROPIETARIO)).thenReturn(Mono.just("PROPIETARIO"));
+
+        StepVerifier.create(adapter.buscarPorCorreo(new Correo("Ana.Gomez@Correo.com")))
+                .assertNext(encontrado -> {
+                    assertEquals(7L, encontrado.getId());
+                    assertEquals("claveCifrada", encontrado.getClave());
+                    assertEquals(Rol.PROPIETARIO, encontrado.getRol());
+                })
+                .verifyComplete();
+    }
+
+    @Test
+    void noDevuelveNadaSiElCorreoNoExiste() {
+        when(repository.buscarPorCorreo("nadie@correo.com")).thenReturn(Mono.empty());
+
+        StepVerifier.create(adapter.buscarPorCorreo(new Correo("nadie@correo.com")))
+                .verifyComplete();
+
+        verify(repository, never()).buscarNombreRolPorId(any());
+    }
+
+    @Test
     void noDevuelveNadaSiElIdNoExiste() {
         when(repository.findById(99L)).thenReturn(Mono.empty());
 

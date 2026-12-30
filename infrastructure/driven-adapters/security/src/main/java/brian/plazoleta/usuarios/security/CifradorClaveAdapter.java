@@ -21,4 +21,10 @@ public class CifradorClaveAdapter implements CifradorClave {
         return Mono.fromCallable(() -> passwordEncoder.encode(claveEnClaro))
                 .subscribeOn(Schedulers.boundedElastic());
     }
+
+    @Override
+    public Mono<Boolean> coincide(String claveEnClaro, String claveCifrada) {
+        return Mono.fromCallable(() -> passwordEncoder.matches(claveEnClaro, claveCifrada))
+                .subscribeOn(Schedulers.boundedElastic());
+    }
 }

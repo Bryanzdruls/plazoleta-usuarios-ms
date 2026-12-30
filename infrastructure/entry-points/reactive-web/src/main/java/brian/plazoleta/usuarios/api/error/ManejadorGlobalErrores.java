@@ -1,6 +1,7 @@
 package brian.plazoleta.usuarios.api.error;
 
 import brian.plazoleta.usuarios.api.dto.ErrorResponse;
+import brian.plazoleta.usuarios.model.exception.CredencialesInvalidasException;
 import brian.plazoleta.usuarios.model.exception.DatosInvalidosException;
 import brian.plazoleta.usuarios.model.exception.UsuarioNoEncontradoException;
 import brian.plazoleta.usuarios.model.exception.UsuarioYaExisteException;
@@ -17,6 +18,12 @@ public class ManejadorGlobalErrores {
     @ResponseStatus(HttpStatus.BAD_REQUEST)
     public ErrorResponse datosInvalidos(DatosInvalidosException error) {
         return new ErrorResponse("DATOS_INVALIDOS", error.getMessage());
+    }
+
+    @ExceptionHandler(CredencialesInvalidasException.class)
+    @ResponseStatus(HttpStatus.UNAUTHORIZED)
+    public ErrorResponse credencialesInvalidas(CredencialesInvalidasException error) {
+        return new ErrorResponse("CREDENCIALES_INVALIDAS", error.getMessage());
     }
 
     @ExceptionHandler(UsuarioYaExisteException.class)

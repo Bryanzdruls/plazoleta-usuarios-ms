@@ -19,6 +19,7 @@ jwt:
   json-exp-roles: "/roles"
   secret: ${JWT_SECRET}
   issuer: "plazoleta-usuarios"
+  expiration-minutes: 60
 management:
   endpoints:
     web:

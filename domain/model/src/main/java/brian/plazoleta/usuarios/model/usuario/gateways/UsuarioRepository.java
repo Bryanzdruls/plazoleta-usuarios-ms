@@ -11,6 +11,8 @@ public interface UsuarioRepository {
 
     Mono<Usuario> buscarPorId(Long id);
 
+    Mono<Usuario> buscarPorCorreo(Correo correo);
+
     Mono<Boolean> existePorDocumento(DocumentoIdentidad documentoIdentidad);
 
     Mono<Boolean> existePorCorreo(Correo correo);

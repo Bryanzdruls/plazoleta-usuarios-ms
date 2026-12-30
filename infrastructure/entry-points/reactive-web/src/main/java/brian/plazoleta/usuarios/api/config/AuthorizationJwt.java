@@ -56,7 +56,7 @@ public class AuthorizationJwt implements WebFluxConfigurer {
     @Bean
     public SecurityWebFilterChain filterChain(ServerHttpSecurity http) {
         http
-            .authorizeExchange(authorize -> authorize.pathMatchers(HttpMethod.POST,"/api/login","/api/register")
+            .authorizeExchange(authorize -> authorize.pathMatchers(HttpMethod.POST,"/api/login")
                     .permitAll().pathMatchers(HttpMethod.GET,"/actuator/health/**","/v3/**", "/webjars/**").permitAll().anyExchange().authenticated())
             .oauth2ResourceServer(oauth2 ->
                     oauth2.jwt(jwtSpec ->
