@@ -33,9 +33,9 @@ public class AutenticacionController {
             description = "Valida el correo y la clave, y entrega un token JWT. No requiere autenticación.")
     @ApiResponse(responseCode = "200", description = "Credenciales correctas",
             content = @Content(schema = @Schema(implementation = TokenResponse.class)))
-    @ApiResponse(responseCode = "400", description = "Falta el correo o la clave, o el correo no tiene formato válido",
+    @ApiResponse(responseCode = "400", description = "La solicitud no se pudo leer",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
-    @ApiResponse(responseCode = "401", description = "El correo o la clave no son correctos",
+    @ApiResponse(responseCode = "401", description = "Credenciales inválidas",
             content = @Content(schema = @Schema(implementation = ErrorResponse.class)))
     public Mono<TokenResponse> iniciarSesion(@RequestBody IniciarSesionRequest solicitud) {
         return iniciarSesionUseCase.iniciar(solicitud.correo(), solicitud.clave())

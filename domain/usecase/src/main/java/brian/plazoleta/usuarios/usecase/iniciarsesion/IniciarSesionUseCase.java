@@ -14,7 +14,7 @@ import reactor.core.publisher.Mono;
 @RequiredArgsConstructor
 public class IniciarSesionUseCase {
 
-    private static final String MENSAJE_CREDENCIALES = "El correo o la clave no son correctos";
+    private static final String MENSAJE_CREDENCIALES = "Credenciales inválidas";
 
     private final UsuarioRepository usuarioRepository;
     private final CifradorClave cifradorClave;
@@ -22,9 +22,11 @@ public class IniciarSesionUseCase {
 
     public Mono<TokenAcceso> iniciar(String correo, String clave) {
         if (clave == null || clave.isBlank()) {
-            return Mono.error(new DatosInvalidosException("La clave es obligatoria"));
+            return Mono.error(new CredencialesInvalidasException(MENSAJE_CREDENCIALES));
         }
         return Mono.fromCallable(() -> new Correo(correo))
+                .onErrorMap(DatosInvalidosException.class,
+                        error -> new CredencialesInvalidasException(MENSAJE_CREDENCIALES))
                 .flatMap(usuarioRepository::buscarPorCorreo)
                 .switchIfEmpty(Mono.error(() -> new CredencialesInvalidasException(MENSAJE_CREDENCIALES)))
                 .flatMap(usuario -> validarClave(usuario, clave))

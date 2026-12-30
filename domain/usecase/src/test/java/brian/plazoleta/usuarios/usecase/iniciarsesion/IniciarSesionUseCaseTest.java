@@ -3,7 +3,6 @@ package brian.plazoleta.usuarios.usecase.iniciarsesion;
 import brian.plazoleta.usuarios.model.autenticacion.TokenAcceso;
 import brian.plazoleta.usuarios.model.autenticacion.gateways.GeneradorToken;
 import brian.plazoleta.usuarios.model.exception.CredencialesInvalidasException;
-import brian.plazoleta.usuarios.model.exception.DatosInvalidosException;
 import brian.plazoleta.usuarios.model.usuario.Celular;
 import brian.plazoleta.usuarios.model.usuario.Correo;
 import brian.plazoleta.usuarios.model.usuario.DocumentoIdentidad;
@@ -37,7 +36,7 @@ class IniciarSesionUseCaseTest {
 
     private static final String CLAVE = "Clave123*";
     private static final String CLAVE_CIFRADA = "$2a$10$claveCifradaDePrueba";
-    private static final String MENSAJE_CREDENCIALES = "El correo o la clave no son correctos";
+    private static final String MENSAJE_CREDENCIALES = "Credenciales inválidas";
 
     @Mock
     private UsuarioRepository usuarioRepository;
@@ -102,27 +101,26 @@ class IniciarSesionUseCaseTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = {"   "})
-    void rechazaUnaClaveVacia(String clave) {
+    void rechazaUnaClaveVaciaConElMensajeGenerico(String clave) {
         verificarError(useCase.iniciar("ana.gomez@correo.com", clave),
-                DatosInvalidosException.class, "La clave es obligatoria");
+                CredencialesInvalidasException.class, MENSAJE_CREDENCIALES);
 
         verifyNoInteractions(usuarioRepository, cifradorClave, generadorToken);
     }
 
     @ParameterizedTest
     @NullAndEmptySource
-    void rechazaUnCorreoVacio(String correo) {
-        StepVerifier.create(useCase.iniciar(correo, CLAVE))
-                .expectError(DatosInvalidosException.class)
-                .verify();
+    void rechazaUnCorreoVacioConElMensajeGenerico(String correo) {
+        verificarError(useCase.iniciar(correo, CLAVE),
+                CredencialesInvalidasException.class, MENSAJE_CREDENCIALES);
 
         verifyNoInteractions(usuarioRepository, cifradorClave, generadorToken);
     }
 
     @Test
-    void rechazaUnCorreoSinEstructura() {
+    void rechazaUnCorreoSinEstructuraConElMensajeGenerico() {
         verificarError(useCase.iniciar("correo-sin-arroba", CLAVE),
-                DatosInvalidosException.class, "El correo no tiene una estructura válida");
+                CredencialesInvalidasException.class, MENSAJE_CREDENCIALES);
 
         verifyNoInteractions(usuarioRepository, cifradorClave, generadorToken);
     }

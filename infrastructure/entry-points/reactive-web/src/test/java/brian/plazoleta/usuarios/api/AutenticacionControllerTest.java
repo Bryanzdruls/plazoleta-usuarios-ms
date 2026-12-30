@@ -4,7 +4,6 @@ import brian.plazoleta.usuarios.api.config.AuthorizationJwt;
 import brian.plazoleta.usuarios.api.error.ManejadorGlobalErrores;
 import brian.plazoleta.usuarios.model.autenticacion.TokenAcceso;
 import brian.plazoleta.usuarios.model.exception.CredencialesInvalidasException;
-import brian.plazoleta.usuarios.model.exception.DatosInvalidosException;
 import brian.plazoleta.usuarios.usecase.iniciarsesion.IniciarSesionUseCase;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -63,7 +62,7 @@ class AutenticacionControllerTest {
     @Test
     void respondeNoAutorizadoConCredencialesIncorrectas() {
         when(iniciarSesionUseCase.iniciar(any(), any())).thenReturn(Mono.error(
-                new CredencialesInvalidasException("El correo o la clave no son correctos")));
+                new CredencialesInvalidasException("Credenciales inválidas")));
 
         webTestClient.post().uri(RUTA)
                 .contentType(MediaType.APPLICATION_JSON)
@@ -72,23 +71,23 @@ class AutenticacionControllerTest {
                 .expectStatus().isUnauthorized()
                 .expectBody()
                 .jsonPath("$.codigo").isEqualTo("CREDENCIALES_INVALIDAS")
-                .jsonPath("$.mensaje").isEqualTo("El correo o la clave no son correctos")
+                .jsonPath("$.mensaje").isEqualTo("Credenciales inválidas")
                 .jsonPath("$.token").doesNotExist();
     }
 
     @Test
-    void respondeSolicitudIncorrectaSiFaltaLaClave() {
+    void respondeNoAutorizadoSiFaltaLaClave() {
         when(iniciarSesionUseCase.iniciar("ana.gomez@correo.com", null)).thenReturn(Mono.error(
-                new DatosInvalidosException("La clave es obligatoria")));
+                new CredencialesInvalidasException("Credenciales inválidas")));
 
         webTestClient.post().uri(RUTA)
                 .contentType(MediaType.APPLICATION_JSON)
                 .bodyValue("{\"correo\": \"ana.gomez@correo.com\"}")
                 .exchange()
-                .expectStatus().isBadRequest()
+                .expectStatus().isUnauthorized()
                 .expectBody()
-                .jsonPath("$.codigo").isEqualTo("DATOS_INVALIDOS")
-                .jsonPath("$.mensaje").isEqualTo("La clave es obligatoria");
+                .jsonPath("$.codigo").isEqualTo("CREDENCIALES_INVALIDAS")
+                .jsonPath("$.mensaje").isEqualTo("Credenciales inválidas");
     }
 
     @Test
