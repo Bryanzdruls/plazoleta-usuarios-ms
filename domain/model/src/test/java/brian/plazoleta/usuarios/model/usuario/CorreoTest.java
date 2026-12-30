@@ -33,4 +33,20 @@ class CorreoTest {
     void rechazaCorreoConEstructuraInvalida(String valor) {
         assertThrows(DatosInvalidosException.class, () -> new Correo(valor));
     }
+
+    @Test
+    void aceptaUnCorreoEnElLargoMaximo() {
+        String valor = "a".repeat(139) + "@correo.com";
+
+        assertEquals(150, new Correo(valor).valor().length());
+    }
+
+    @Test
+    void rechazaUnCorreoMuyLargo() {
+        String valor = "a".repeat(140) + "@correo.com";
+
+        DatosInvalidosException error = assertThrows(DatosInvalidosException.class, () -> new Correo(valor));
+
+        assertEquals("El correo debe tener máximo 150 caracteres", error.getMessage());
+    }
 }

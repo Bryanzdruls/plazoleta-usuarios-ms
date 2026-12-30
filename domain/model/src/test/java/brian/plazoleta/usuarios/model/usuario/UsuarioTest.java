@@ -74,6 +74,42 @@ class UsuarioTest {
     }
 
     @Test
+    void aceptaNombreYApellidoEnElLargoMaximo() {
+        Usuario usuario = completo().nombre("a".repeat(80)).apellido("b".repeat(80)).build();
+
+        assertEquals(80, usuario.getNombre().length());
+        assertEquals(80, usuario.getApellido().length());
+    }
+
+    @Test
+    void rechazaNombreMuyLargo() {
+        verificarRechazo(completo().nombre("a".repeat(81)), "El nombre debe tener máximo 80 caracteres");
+    }
+
+    @Test
+    void rechazaApellidoMuyLargo() {
+        verificarRechazo(completo().apellido("b".repeat(81)), "El apellido debe tener máximo 80 caracteres");
+    }
+
+    @Test
+    void aceptaUnaClaveDeSetentaYDosBytes() {
+        Usuario usuario = completo().clave("c".repeat(72)).build();
+
+        assertEquals(72, usuario.getClave().length());
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {73, 200})
+    void rechazaUnaClaveMuyLarga(int largo) {
+        verificarRechazo(completo().clave("c".repeat(largo)), "La clave debe ocupar máximo 72 bytes");
+    }
+
+    @Test
+    void mideLaClaveEnBytesYNoEnCaracteres() {
+        verificarRechazo(completo().clave("ñ".repeat(37)), "La clave debe ocupar máximo 72 bytes");
+    }
+
+    @Test
     void rechazaDocumentoNulo() {
         verificarRechazo(completo().documentoIdentidad(null), "El documento de identidad es obligatorio");
     }
